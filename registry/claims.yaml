@@ -1,0 +1,89 @@
+schema_version: 0.1.0
+last_updated: 2026-07-22
+repository_status: private_working_thesis
+publication_default: prohibited_until_review
+
+claims:
+  - claim_id: ANC-001
+    statement: An AI Native Company is designed around governed human-agent collaboration from first principles rather than merely adding AI tools to inherited workflows.
+    type: working_definition
+    status: candidate_canon
+    confidence: medium
+    scope: parent_thesis
+    support:
+      - conceptual distinction developed in the working thesis
+    falsifiers:
+      - the distinction cannot be operationalized or measured consistently
+    public_safe: false
+
+  - claim_id: ANC-002
+    statement: The governed workflow, rather than the isolated model or prompt, is the appropriate primary unit of AI-native organizational design.
+    type: design_hypothesis
+    status: hypothesis
+    confidence: medium
+    scope: parent_thesis
+    support:
+      - authority, review, tools, data, and evidence determine operational outcomes
+    falsifiers:
+      - model-centric designs produce equivalent accountability and outcomes with materially less overhead
+    public_safe: false
+
+  - claim_id: ANC-003
+    statement: AI-native architecture may increase productive capacity without equivalent growth in headcount.
+    type: causal_hypothesis
+    status: hypothesis
+    confidence: low
+    scope: parent_thesis
+    support: []
+    falsifiers:
+      - error-adjusted output gains disappear after review, rework, and maintenance costs
+    public_safe: false
+
+  - claim_id: ANC-004
+    statement: Explicit organizational state and reusable admission controls may improve the integration of new capabilities, teams, and acquisitions.
+    type: causal_hypothesis
+    status: hypothesis
+    confidence: low
+    scope: integration
+    support:
+      - mechanism described in the parent thesis
+    falsifiers:
+      - integration outcomes remain dominated by culture, incentives, conflicts, and tacit knowledge
+      - the control layer creates more complexity than it removes
+    public_safe: false
+
+  - claim_id: ANC-005
+    statement: Maximum justified delegation is a better design objective than maximum automation.
+    type: normative_proposal
+    status: proposed
+    confidence: medium
+    scope: governance
+    support:
+      - preserves authority, contestability, and risk-proportionate review
+    falsifiers:
+      - bounded domains demonstrate that maximal automation consistently produces better risk-adjusted outcomes
+    public_safe: false
+
+  - claim_id: ANC-006
+    statement: Law firms are a useful stress test for AI-native organizational design because they combine high-value knowledge work with confidentiality, privilege, conflicts, professional responsibility, and human accountability.
+    type: case_selection_inference
+    status: hypothesis
+    confidence: medium
+    scope: legal_vertical
+    support:
+      - domain constraints identified in the Agentic Legal Enterprise framing
+    falsifiers:
+      - the legal constraints make the parent architecture non-transferable rather than rigorously testable
+    public_safe: false
+
+  - claim_id: ANC-007
+    statement: AGG is a useful private case study for examining how a successful midsized law firm could scale and integrate capabilities through governed agentic architecture.
+    type: case_selection_proposal
+    status: proposed
+    confidence: medium
+    scope: agg_case_study
+    support:
+      - public baseline and private hypothesis-generating context require separate verification
+    falsifiers:
+      - insufficient public evidence or access makes the case too speculative to produce useful findings
+    public_safe: false
