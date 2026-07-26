@@ -1,7 +1,11 @@
-schema_version: 0.1.0
+schema_version: 0.2.0
 last_updated: 2026-07-22
 repository_status: private_working_thesis
 publication_default: prohibited_until_review
+methodology_refs:
+  causal_model: docs/thesis/CAUSAL_MODEL.md
+  measurement_model: docs/thesis/MEASUREMENT_MODEL.md
+  falsification_framework: docs/thesis/FALSIFICATION.md
 
 claims:
   - claim_id: ANC-001
@@ -10,10 +14,16 @@ claims:
     status: candidate_canon
     confidence: medium
     scope: parent_thesis
+    evidence_status: conceptual_only
     support:
       - conceptual distinction developed in the working thesis
+    measurement_refs: []
+    mechanism_refs: []
+    competing_explanations:
+      - the distinction is rhetorical rather than operational
     falsifiers:
       - the distinction cannot be operationalized or measured consistently
+      - organizations classified as AI-native do not differ meaningfully from AI-enabled organizations in architecture or outcomes
     public_safe: false
 
   - claim_id: ANC-002
@@ -22,46 +32,128 @@ claims:
     status: hypothesis
     confidence: medium
     scope: parent_thesis
+    evidence_status: theoretical_mechanism_only
     support:
-      - authority, review, tools, data, and evidence determine operational outcomes
+      - authority, review, tools, data, acceptance, and evidence jointly determine operational outcomes
+    measurement_refs:
+      - M1
+      - M2
+      - M5
+      - M6
+    mechanism_refs:
+      - CM2
+      - CM3
+      - CM4
+      - CM6
+    assumptions:
+      - workflows can be bounded without erasing material context
+      - acceptance and consequential failure can be observed
+    competing_explanations:
+      - model quality alone explains most operational variance
+      - ordinary process management provides equivalent control with less overhead
     falsifiers:
-      - model-centric designs produce equivalent accountability and outcomes with materially less overhead
+      - model-centric designs produce equivalent accountability and risk-adjusted outcomes with materially less overhead
+      - workflow representation adds cost without improving accepted outcomes, control, or correction
     public_safe: false
 
   - claim_id: ANC-003
-    statement: AI-native architecture may increase productive capacity without equivalent growth in headcount.
+    statement: AI-native architecture may increase error-adjusted productive capacity without equivalent growth in headcount, human attention, or total cost.
     type: causal_hypothesis
     status: hypothesis
     confidence: low
     scope: parent_thesis
-    support: []
+    evidence_status: no_direct_empirical_evidence
+    support:
+      - proposed causal mechanisms reduce retrieval, coordination, delegation, and correction friction
+    measurement_refs:
+      - M1
+      - M5
+      - M6
+    mechanism_refs:
+      - CM1
+      - CM2
+      - CM3
+      - CM4
+      - CM6
+    assumptions:
+      - accepted output and attributable human effort can be measured
+      - review, rework, maintenance, and incident costs are included
+      - demand and work mix are sufficiently comparable
+    competing_explanations:
+      - conventional process standardization
+      - better management and ownership
+      - better non-agentic software
+      - increased staffing or capital
+      - selection of unusually capable teams
     falsifiers:
-      - error-adjusted output gains disappear after review, rework, and maintenance costs
+      - error-adjusted output gains disappear after review, rework, exception, maintenance, and incident costs
+      - credible non-agentic interventions produce equivalent gains with less complexity
+      - gains do not persist beyond novelty or implementation support
     public_safe: false
 
   - claim_id: ANC-004
-    statement: Explicit organizational state and reusable admission controls may improve the integration of new capabilities, teams, and acquisitions.
+    statement: Explicit organizational state and reusable admission controls may improve the time, cost, and risk of integrating new capabilities, teams, tools, offices, and acquisitions.
     type: causal_hypothesis
     status: hypothesis
     confidence: low
     scope: integration
+    evidence_status: no_direct_empirical_evidence
     support:
-      - mechanism described in the parent thesis
+      - proposed mechanisms make differences, dependencies, permissions, authority, and exceptions observable earlier
+    measurement_refs:
+      - M3
+      - M4
+      - M5
+    mechanism_refs:
+      - CM1
+      - CM2
+      - CM3
+      - CM4
+      - CM5
+    assumptions:
+      - integration events are sufficiently comparable or normalizable
+      - formal authority can influence practical integration behavior
+      - safeguards are not removed merely to improve speed
+    competing_explanations:
+      - leadership commitment
+      - cultural and incentive alignment
+      - transaction size and complexity
+      - conventional integration management
+      - greater capital or staffing
     falsifiers:
-      - integration outcomes remain dominated by culture, incentives, conflicts, and tacit knowledge
+      - integration outcomes remain dominated by culture, incentives, compensation, conflicts, politics, and tacit knowledge
       - the control layer creates more complexity than it removes
+      - faster integration is achieved by weakening safeguards or destroying valuable local variation
+      - comparable integration events show no material improvement in time, cost, retention, knowledge availability, or incidents
     public_safe: false
 
   - claim_id: ANC-005
-    statement: Maximum justified delegation is a better design objective than maximum automation.
+    statement: Maximum justified delegation is a better design objective than maximum automation for risk-adjusted human-agent work.
     type: normative_proposal
     status: proposed
     confidence: medium
     scope: governance
+    evidence_status: theoretical_and_normative
     support:
-      - preserves authority, contestability, and risk-proportionate review
+      - preserves authority, contestability, reversibility, and risk-proportionate review
+    measurement_refs:
+      - M1
+      - M5
+      - M6
+    mechanism_refs:
+      - CM2
+      - CM4
+      - CM6
+    assumptions:
+      - risk classes can be defined usefully
+      - humans retain practical competence and authority to intervene
+    competing_explanations:
+      - maximum automation produces superior outcomes in sufficiently bounded domains
+      - human-only execution remains superior for consequential work
     falsifiers:
-      - bounded domains demonstrate that maximal automation consistently produces better risk-adjusted outcomes
+      - bounded domains demonstrate that maximal automation consistently produces better combined outcomes across quality, cost, reversibility, and accountability
+      - governed delegation fails to outperform either human-only work or maximum automation on the tested domain's relevant outcomes
+      - humans become ceremonial reviewers or lose practical control
     public_safe: false
 
   - claim_id: ANC-006
@@ -70,10 +162,16 @@ claims:
     status: hypothesis
     confidence: medium
     scope: legal_vertical
+    evidence_status: domain_reasoning_only
     support:
       - domain constraints identified in the Agentic Legal Enterprise framing
+    measurement_refs: []
+    mechanism_refs: []
+    competing_explanations:
+      - legal constraints make the vertical exceptional rather than informative for the parent thesis
     falsifiers:
       - the legal constraints make the parent architecture non-transferable rather than rigorously testable
+      - the case cannot produce observable measures or meaningful comparisons
     public_safe: false
 
   - claim_id: ANC-007
@@ -82,8 +180,114 @@ claims:
     status: proposed
     confidence: medium
     scope: agg_case_study
+    evidence_status: public_baseline_incomplete_private_signal_non_evidentiary
     support:
       - public baseline and private hypothesis-generating context require separate verification
+    measurement_refs:
+      - M2
+      - M3
+      - M4
+      - M5
+      - M6
+    mechanism_refs:
+      - CM1
+      - CM2
+      - CM3
+      - CM4
+      - CM5
+      - CM6
+    competing_explanations:
+      - insufficient access or public evidence makes the case speculative
+      - other firms provide stronger comparative evidence
     falsifiers:
       - insufficient public evidence or access makes the case too speculative to produce useful findings
+      - the case cannot be bounded without implying endorsement or disclosing private context
+    public_safe: false
+
+  - claim_id: ANC-008
+    statement: AI-native architecture may contain organizational complexity by keeping coordination, governance, and administrative overhead per unit of accepted output stable or declining as capacity grows.
+    type: causal_hypothesis
+    status: hypothesis
+    confidence: low
+    scope: parent_thesis
+    evidence_status: no_direct_empirical_evidence
+    support:
+      - explicit authority, reusable workflows, and observable correction may reduce repeated coordination work
+    measurement_refs:
+      - M2
+      - M1
+      - M5
+    mechanism_refs:
+      - CM2
+      - CM3
+      - CM4
+    assumptions:
+      - overhead work is measured rather than shifted or hidden
+      - existing coordination burden is retired when replaced
+      - quality and risk remain stable
+    competing_explanations:
+      - ordinary process improvement
+      - stronger management
+      - work simplification or selective exclusion
+    falsifiers:
+      - overhead intensity grows as fast as or faster than accepted output
+      - governed systems require more overhead than credible simpler alternatives
+      - operators bypass the governed path because it is too burdensome
+    public_safe: false
+
+  - claim_id: ANC-009
+    statement: Governed institutional state may improve useful knowledge retention and reuse while reducing harmful key-person dependency.
+    type: causal_hypothesis
+    status: hypothesis
+    confidence: low
+    scope: institutional_intelligence
+    evidence_status: no_direct_empirical_evidence
+    support:
+      - provenance, currency, permissions, and validated corrections may improve retrieval and reuse
+    measurement_refs:
+      - M4
+    mechanism_refs:
+      - CM1
+      - CM4
+    assumptions:
+      - important knowledge can be represented without stripping essential context
+      - knowledge maintenance remains economically proportionate
+    competing_explanations:
+      - conventional knowledge management
+      - better documentation discipline
+      - retained expert availability
+    falsifiers:
+      - retrieval and reuse do not improve predefined tasks
+      - stale, contradicted, or permission-inaccurate knowledge creates material harm
+      - maintenance cost exceeds realized reuse value
+      - key-person dependency is hidden rather than reduced
+    public_safe: false
+
+  - claim_id: ANC-010
+    statement: Explicit authority, review, escalation, contestability, and evidence may reduce unmanaged AI behavior and improve incident correction and accountability.
+    type: causal_hypothesis
+    status: hypothesis
+    confidence: low
+    scope: governance
+    evidence_status: no_direct_empirical_evidence
+    support:
+      - proposed mechanisms reduce delegation uncertainty and error-correction latency
+    measurement_refs:
+      - M5
+      - M6
+    mechanism_refs:
+      - CM2
+      - CM4
+      - CM6
+    assumptions:
+      - detection capability is measured
+      - formal controls correspond to practical authority
+      - reviewers can understand and contest consequential actions
+    competing_explanations:
+      - lighter-weight controls provide equivalent outcomes
+      - observed incident reduction reflects weaker detection
+    falsifiers:
+      - governance drives work into shadow channels
+      - records expand without improved control, correction, or accountability
+      - mature governed systems do not improve unmanaged behavior or incident outcomes relative to lighter controls
     public_safe: false
