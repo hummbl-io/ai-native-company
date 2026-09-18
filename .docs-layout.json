@@ -1,0 +1,9 @@
+{
+  "schema": "hummbl.docs-layout.v1",
+  "root_allow": [
+    "EDITORIAL_CONSTITUTION.md"
+  ],
+  "exempt_dirs": [
+    "editorial"
+  ]
+}
