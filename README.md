@@ -60,3 +60,7 @@ The adjacent systems are not silently imported into this repository as canon. Th
 **What Is an AI Native Company?**
 
 The essay must explain the architectural distinction from an AI-enabled company, present the causal mechanism, state falsifiable propositions, and address the strongest counter-thesis.
+
+## License
+
+Apache-2.0. See [LICENSE](LICENSE).
