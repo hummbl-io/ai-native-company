@@ -2,6 +2,12 @@
 # Run from the repository root. Inspect the index without printing matches.
 set -eu
 
+index_file=$(git rev-parse --git-path index)
+if [ ! -f "$index_file" ] || [ ! -r "$index_file" ]; then
+  echo "A readable Git index is required." >&2
+  exit 1
+fi
+
 check_pattern() {
   local pattern="$1" message="$2" status
   if git grep --cached -I -q -E -e "$pattern" -- .; then
