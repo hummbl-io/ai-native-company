@@ -16,6 +16,9 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
+      - name: Verify CI command failure handling
+        run: python3 -m unittest discover -s tests -p test_ci_commands.py -v
+
       - name: Check for secrets
         run: |
           # Basic secret pattern scan
@@ -41,7 +44,7 @@ jobs:
             exit 1
           fi
 
-  # Python tests (only if Python files exist)
+  # Python project tests (the CI command regression suite runs above)
   python-tests:
     runs-on: ubuntu-latest
     steps:
@@ -49,15 +52,33 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
         with:
           python-version: '3.12'
-      - name: Run tests if pytest available
+      - name: Run Python project tests when configured
         run: |
-          if [ -f requirements.txt ] || [ -f pyproject.toml ] || [ -f setup.py ]; then
-            pip install pytest --quiet
-            pip install -e . --quiet 2>/dev/null || pip install -r requirements.txt --quiet 2>/dev/null || true
-            pytest --tb=short 2>&1 || echo "::warning::Tests failed or no tests found"
+          if [ ! -f requirements.txt ] && [ ! -f pyproject.toml ] && [ ! -f setup.py ]; then
+            echo "::notice::No Python project manifest; skipping project tests."
+            exit 0
           fi
 
-  # Node tests (only if JS/TS files exist)
+          python -m pip install --quiet pytest
+          if [ -f requirements.txt ]; then
+            python -m pip install --quiet -r requirements.txt
+          fi
+          if [ -f pyproject.toml ] || [ -f setup.py ]; then
+            python -m pip install --quiet -e .
+          fi
+
+          if python -m pytest --tb=short; then
+            exit 0
+          else
+            test_exit=$?
+            if [ "$test_exit" -eq 5 ]; then
+              echo "::notice::No Python tests collected."
+              exit 0
+            fi
+            exit "$test_exit"
+          fi
+
+  # Node project tests (a missing test script is an explicit skip)
   node-tests:
     runs-on: ubuntu-latest
     steps:
@@ -67,7 +88,14 @@ jobs:
           node-version: '20'
       - name: Run tests if available
         run: |
-          if [ -f package.json ]; then
-            npm ci --quiet 2>/dev/null || npm install --quiet 2>/dev/null || true
-            npm test 2>&1 || echo "::warning::Tests failed or no test script"
+          if [ ! -f package.json ]; then
+            echo "::notice::No package.json; skipping Node tests."
+            exit 0
           fi
+
+          if [ -f package-lock.json ] || [ -f npm-shrinkwrap.json ]; then
+            npm ci --quiet
+          else
+            npm install --quiet
+          fi
+          npm run test --if-present
