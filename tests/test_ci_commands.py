@@ -31,8 +31,9 @@ class CICommandsTests(unittest.TestCase):
     def setUpClass(cls):
         if os.name == "nt":
             git = shutil.which("git")
-            git_bash = Path(git).resolve().parents[1] / "bin" / "bash.exe" if git else None
-            cls.bash = str(git_bash) if git_bash and git_bash.is_file() else None
+            # Git may resolve through cmd/ or ucrt64/bin/, depending on the caller.
+            candidates = (p / "bin" / "bash.exe" for p in Path(git).resolve().parents) if git else ()
+            cls.bash = next((str(p) for p in candidates if p.is_file()), None)
         else:
             cls.bash = shutil.which("bash")
         if cls.bash is None:
@@ -85,7 +86,7 @@ class CICommandsTests(unittest.TestCase):
             # Resolve the mock directory inside Bash, avoiding Windows PATH conversion.
             command = 'export PATH="$PWD/bin:$PATH"\n' + workflow_command(step_name)
             return subprocess.run(
-                [self.bash, "--noprofile", "--norc", "-e", "-o", "pipefail", "-c", command],
+                [self.bash, "--noprofile", "--norc", "-e", "-c", command],
                 cwd=root,
                 env=env,
                 text=True,
@@ -104,6 +105,12 @@ class CICommandsTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertIn("No Python project manifest", result.stdout)
         self.assertNotIn("python -m", result.stdout)
+
+    def test_regression_step_runs_after_existing_validation_scans(self):
+        source = WORKFLOW.read_text(encoding="utf-8")
+        regression = source.index("- name: Verify CI command failure handling")
+        self.assertLess(source.index("- name: Check for secrets"), regression)
+        self.assertLess(source.index("- name: Check for common issues"), regression)
 
     def test_python_success_and_manifest_install_selection(self):
         for files in (

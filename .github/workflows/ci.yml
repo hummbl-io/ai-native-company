@@ -16,9 +16,6 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
-      - name: Verify CI command failure handling
-        run: python3 -m unittest discover -s tests -p test_ci_commands.py -v
-
       - name: Check for secrets
         run: |
           # Basic secret pattern scan
@@ -43,6 +40,9 @@ jobs:
             echo "::error::Merge conflict markers detected"
             exit 1
           fi
+
+      - name: Verify CI command failure handling
+        run: python3 -m unittest discover -s tests -p test_ci_commands.py -v
 
   # Python project tests (the CI command regression suite runs above)
   python-tests:
