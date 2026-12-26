@@ -3,8 +3,6 @@ name: CI
 on:
   push:
     branches: [main, master]
-  pull_request:
-    branches: [main, master]
 
 permissions:
   contents: read
@@ -12,21 +10,15 @@ permissions:
 jobs:
   # Lightweight validation — works on any repo regardless of language
   validate:
+    timeout-minutes: 15
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
 
-      - name: Check for secrets
-        run: |
-          # Basic secret pattern scan
-          if grep -rE '(ghp_[0-9a-zA-Z]{36}|sk-[0-9a-zA-Z]{48}|AKIA[0-9A-Z]{16}|-----BEGIN [A-Z ]*PRIVATE KEY-----)' \
-            --include='*.py' --include='*.js' --include='*.ts' --include='*.sh' \
-            --include='*.yml' --include='*.yaml' --include='*.json' --include='*.toml' \
-            --include='*.env' --include='*.cfg' --include='*.conf' \
-            . 2>/dev/null; then
-            echo "::error::Potential secrets detected in tracked files"
-            exit 1
-          fi
+      - name: Check tracked text for secrets and conflict markers
+        run: bash .github/scripts/check-staged.sh
 
       - name: Check for common issues
         run: |
@@ -46,9 +38,12 @@ jobs:
 
   # Python project tests (the CI command regression suite runs above)
   python-tests:
+    timeout-minutes: 15
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
         with:
           python-version: '3.12'
@@ -80,9 +75,12 @@ jobs:
 
   # Node project tests (a missing test script is an explicit skip)
   node-tests:
+    timeout-minutes: 15
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version: '20'

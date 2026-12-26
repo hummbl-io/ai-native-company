@@ -109,7 +109,7 @@ class CICommandsTests(unittest.TestCase):
     def test_regression_step_runs_after_existing_validation_scans(self):
         source = WORKFLOW.read_text(encoding="utf-8")
         regression = source.index("- name: Verify CI command failure handling")
-        self.assertLess(source.index("- name: Check for secrets"), regression)
+        self.assertLess(source.index("- name: Check tracked text for secrets and conflict markers"), regression)
         self.assertLess(source.index("- name: Check for common issues"), regression)
 
     def test_python_success_and_manifest_install_selection(self):
@@ -177,6 +177,92 @@ class CICommandsTests(unittest.TestCase):
     def test_node_test_failure_propagates(self):
         result = self.node_step(NPM_TEST_EXIT=9)
         self.assertEqual(result.returncode, 9, result.stdout + result.stderr)
+
+
+class CheckStagedTests(unittest.TestCase):
+    SCRIPT = Path(__file__).resolve().parents[1] / ".github" / "scripts" / "check-staged.sh"
+
+    @classmethod
+    def setUpClass(cls):
+        cls.bash = CICommandsTests.bash if hasattr(CICommandsTests, "bash") else None
+        if cls.bash is None:
+            CICommandsTests.setUpClass()
+            cls.bash = CICommandsTests.bash
+
+    def _run_check(self, root: Path):
+        return subprocess.run(
+            [self.bash, "--noprofile", "--norc", str(self.SCRIPT)],
+            cwd=root,
+            text=True,
+            capture_output=True,
+            timeout=15,
+        )
+
+    def _init_repo(self, root: Path, files: dict[str, str]):
+        subprocess.run(["git", "init", "-q"], cwd=root, check=True)
+        for rel, content in files.items():
+            path = root / rel
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(content, encoding="utf-8", newline="\n")
+        subprocess.run(["git", "add", "."], cwd=root, check=True)
+
+    def test_allows_markdown_and_rst_setext_heading_underlines(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            self._init_repo(
+                root,
+                {
+                    "guide.rst": "Heading\n=======\n\nBody text.\n",
+                    "README.md": "Title\n=======\n\nClean copy.\n",
+                },
+            )
+            result = self._run_check(root)
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
+    def test_rejects_merge_conflict_markers(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            self._init_repo(
+                root,
+                {"conflict.md": "<<<<<<< HEAD\nours\n=======\ntheirs\n>>>>>>> branch\n"},
+            )
+            result = self._run_check(root)
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn("Merge conflict markers", result.stderr)
+
+    def test_scans_tracked_svg_even_when_gitattributes_marks_svg_binary(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            fake_key = "ghp_" + ("a" * 36)
+            self._init_repo(
+                root,
+                {
+                    ".gitattributes": "*.svg binary\n",
+                    "assets/diagram.svg": f"<svg><!-- {fake_key} --></svg>\n",
+                },
+            )
+            result = self._run_check(root)
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn("Potential secret", result.stderr)
+            self.assertNotIn(fake_key, result.stdout + result.stderr)
+
+    def test_fails_when_staged_blob_is_missing_from_object_store(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            self._init_repo(root, {"note.txt": "clean content\n"})
+            blob = subprocess.run(
+                ["git", "rev-parse", ":note.txt"],
+                cwd=root,
+                text=True,
+                capture_output=True,
+                check=True,
+            ).stdout.strip()
+            obj = root / ".git" / "objects" / blob[:2] / blob[2:]
+            obj.chmod(0o644)
+            obj.unlink()
+            result = self._run_check(root)
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn("Unable to check the Git index", result.stderr)
 
 
 if __name__ == "__main__":
